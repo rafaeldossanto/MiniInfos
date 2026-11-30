@@ -98,5 +98,7 @@ public sealed class AntigravityUsage : IUsageProvider
 
     public IReadOnlyList<Conversation> Conversations() => _ledger.Sessions()
         .Select(chat => new Conversation(Id, chat.Session, chat.Source.Project ?? "Antigravity", null, chat.LastAt, chat.Tokens)).ToArray();
+    public TokenCount TokensSince(DateTimeOffset start) => _ledger.Since(start);
+
     public void Flush() => _ledger.Flush();
 }

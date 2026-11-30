@@ -9,6 +9,19 @@ public readonly record struct TokenCount(long Input, long Output, long CacheRead
         left.Output + right.Output,
         left.CacheRead + right.CacheRead,
         left.CacheWrite + right.CacheWrite);
+
+    /// <summary>The tokens counted from <paramref name="start"/> on: a billing cycle's, for the subscriptions dashboard.</summary>
+    public static TokenCount Since(IEnumerable<LedgerEntry> entries, DateTimeOffset start)
+    {
+        var from = start.ToUnixTimeSeconds();
+        TokenCount sum = default;
+        foreach (var entry in entries)
+        {
+            if (entry.At >= from) sum += entry.Count;
+        }
+
+        return sum;
+    }
 }
 
 /// <summary>One counted use of a model: when, in unix seconds, and its tokens.</summary>

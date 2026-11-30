@@ -72,6 +72,11 @@ public sealed class CodexUsageLedger
         }
     }
 
+    public TokenCount Since(DateTimeOffset start)
+    {
+        lock (_gate) return TokenCount.Since(_readings.Values, start);
+    }
+
     /// <summary>Each session at its greatest reading: its tokens, folder, context and when it last answered.</summary>
     public IReadOnlyList<CodexSession> Sessions()
     {

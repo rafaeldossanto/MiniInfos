@@ -87,6 +87,9 @@ public partial class MainWindow : Window, ISettingsCard
     /// <summary>All providers' latest reads, including while the card is hidden.</summary>
     public event Action<IReadOnlyList<PetUsage>, DateTimeOffset>? UsageRead;
 
+    /// <summary>Each provider's page as just read, including while the card is hidden: the subscriptions dashboard keeps them.</summary>
+    public event Action<IReadOnlyList<IUsageProvider>, IReadOnlyList<UsagePage>>? PagesRead;
+
     /// <summary>"Nova janela" on a page's icon: whoever holds the cards opens one for that provider beside this card.</summary>
     public event Action<MainWindow, string>? NewWindowRequested;
 
@@ -104,6 +107,9 @@ public partial class MainWindow : Window, ISettingsCard
 
     /// <summary>The button beside the gear: whoever holds the cards opens the conversations card.</summary>
     public event Action? ConversationsRequested;
+
+    /// <summary>The button beside the conversations one: whoever holds the cards opens the subscriptions dashboard.</summary>
+    public event Action? SubscriptionsRequested;
 
     /// <summary>The card switched between Resumido and Detalhado.</summary>
     public event Action? ViewChanged;
@@ -361,6 +367,7 @@ public partial class MainWindow : Window, ISettingsCard
 
         Show(pages, now);
         UsageRead?.Invoke(pages.Select((page, index) => PetUsage.Of(providers[index].Id, page, now)).ToArray(), now);
+        PagesRead?.Invoke(providers, pages);
     }
 
     /// <summary>Draws every selected page.</summary>
@@ -738,6 +745,8 @@ public partial class MainWindow : Window, ISettingsCard
     private void OnSettings(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke(this);
 
     private void OnConversations(object sender, RoutedEventArgs e) => ConversationsRequested?.Invoke();
+
+    private void OnSubscriptions(object sender, RoutedEventArgs e) => SubscriptionsRequested?.Invoke();
 
     private async void OnRefresh(object sender, RoutedEventArgs e) => await ForceRefreshAsync();
 

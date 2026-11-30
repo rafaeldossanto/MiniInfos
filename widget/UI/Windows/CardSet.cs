@@ -6,6 +6,7 @@ using MiniInfos.Mascot;
 using MiniInfos.Providers;
 using MiniInfos.Settings;
 using MiniInfos.Community.Catalog;
+using MiniInfos.Subscriptions;
 
 namespace MiniInfos.UI.Windows;
 
@@ -25,7 +26,10 @@ public sealed class CardSet
     private readonly DesktopPet _pet;
     private readonly CatalogBrowser? _catalog;
     private readonly DispatcherTimer _installWatch = new() { Interval = CheckInstallsEvery };
+    private readonly UsageReadings _readings = new();
+    private readonly Lazy<SubscriptionStore> _subscriptions = new(SubscriptionStore.Load);
     private ConversationsWindow? _conversations;
+    private SubscriptionsWindow? _subscriptionsWindow;
 
     /// <param name="providers">Every provider: each card pages through those whose app is installed.</param>
     public CardSet(IReadOnlyList<IUsageProvider> providers, Preferences preferences, CatalogBrowser? catalog = null)
@@ -36,6 +40,7 @@ public sealed class CardSet
         Main = Adopt(new MainWindow(_providers.Shown, preferences));
         _pet = new DesktopPet(preferences, BringBack, OpenPetSettings, Quit);
         Main.UsageRead += _pet.Observe;
+        Main.PagesRead += _readings.Remember;
         foreach (var store in CardStore.Extras()) _extras.Add(Adopt(new MainWindow(_providers.Shown, preferences, store, CardKind.Extra)));
         LightOpenPages();
 
@@ -104,6 +109,27 @@ public sealed class CardSet
     /// <summary>The button beside the usage card's gear.</summary>
     public void OpenConversations() => Conversations.BringBack(Main);
 
+    /// <summary>
+    /// The subscriptions dashboard, one at a time: asked again, it comes to the front. It counts every provider the
+    /// app knows, so a plan for an app uninstalled since still shows what it costs.
+    /// </summary>
+    public void OpenSubscriptions()
+    {
+        if (_subscriptionsWindow is { } open)
+        {
+            open.Activate();
+            return;
+        }
+
+        var window = new SubscriptionsWindow(_subscriptions.Value, _readings, () => _providers.All);
+        window.Closed += (_, _) =>
+        {
+            if (_subscriptionsWindow == window) _subscriptionsWindow = null;
+        };
+        _subscriptionsWindow = window;
+        window.Show();
+    }
+
     public Task ForceRefreshAsync() => Task.WhenAll(All.Select(card => card.ForceRefreshAsync()));
 
     /// <summary>
@@ -144,6 +170,8 @@ public sealed class CardSet
     {
         _installWatch.Stop();
         Main.UsageRead -= _pet.Observe;
+        Main.PagesRead -= _readings.Remember;
+        _subscriptionsWindow?.Close();
         _pet.Dispose();
         foreach (var card in All) card.PrepareToQuit();
         _conversations?.PrepareToQuit();
@@ -176,6 +204,7 @@ public sealed class CardSet
         card.QuitRequested += Quit;
         card.SettingsRequested += OpenSettings;
         card.ConversationsRequested += OpenConversations;
+        card.SubscriptionsRequested += OpenSubscriptions;
         card.RefreshForced += () => _ = CheckInstallsAsync();
         card.PagesChanged += LightOpenPages;
         card.IsVisibleChanged += (_, _) => LightOpenPages();

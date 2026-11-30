@@ -53,5 +53,7 @@ public sealed class GeminiUsage : IUsageProvider
         .Select(chat => new Conversation(Id, chat.Session, chat.Source.Project ?? "Gemini CLI", null, chat.LastAt, chat.Tokens))
         .ToArray();
 
+    public TokenCount TokensSince(DateTimeOffset start) => _ledger.Since(start);
+
     public void Flush() => _ledger.Flush();
 }

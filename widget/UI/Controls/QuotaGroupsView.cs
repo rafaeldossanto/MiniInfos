@@ -38,7 +38,7 @@ public sealed class QuotaGroupsView : StackPanel
                 var percent = active ? Format.Percent(used) : "—";
                 NumericText.Show(parts.Percent, percent);
                 parts.Bar.Value = used;
-                parts.Bar.SetResourceReference(Control.ForegroundProperty, used >= 90 ? "Danger" : used >= 70 ? "Warning" : "Accent");
+                parts.Bar.SetResourceReference(Control.ForegroundProperty, Format.LimitBrush(used));
                 var detail = active ? L.Format("{0} restante", Format.Percent(100 - used)) : L.Text("Limite indisponível");
                 if (limit?.ResetsAtTime is { } at) detail += " · " + Format.Reset(at, now, remaining: true);
                 parts.Bar.ToolTip = parts.Label.ToolTip = parts.Percent.ToolTip = detail;

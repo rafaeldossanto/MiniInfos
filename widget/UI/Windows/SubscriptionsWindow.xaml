@@ -1,0 +1,130 @@
+<local:DialogWindow x:Class="MiniInfos.UI.Windows.SubscriptionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:MiniInfos.Localization"
+        xmlns:local="clr-namespace:MiniInfos.UI.Windows"
+        Title="{loc:Text 'Assinaturas'}"
+        Width="460"
+        Height="640">
+
+    <!--
+        A plain first look: every number comes formatted from DashboardView, so a new design only changes this file.
+        Rows bind to SubscriptionView, totals to TotalView and limits to LimitView.
+    -->
+
+    <DockPanel>
+        <DockPanel.Resources>
+            <Style x:Key="Bar" TargetType="ProgressBar">
+                <Setter Property="Height" Value="4" />
+                <Setter Property="Minimum" Value="0" />
+                <Setter Property="Maximum" Value="100" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Background" Value="{DynamicResource Track}" />
+                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            </Style>
+        </DockPanel.Resources>
+
+        <!-- Adding stays in reach however long the list is. -->
+        <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Divider}">
+            <StackPanel Margin="20,12,20,14">
+                <TextBlock Text="{loc:Text 'Adicionar assinatura'}" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <ComboBox x:Name="PlanChoice" Grid.Row="0" Grid.Column="0" DisplayMemberPath="Name" SelectionChanged="OnPlanChosen"
+                              ToolTip="{loc:Text 'Um plano conhecido, ou Personalizado'}" />
+                    <ComboBox x:Name="ProviderChoice" Grid.Row="0" Grid.Column="2" DisplayMemberPath="Name"
+                              ToolTip="{loc:Text 'A IA que o plano paga'}" />
+
+                    <TextBox x:Name="PlanName" Grid.Row="2" Grid.Column="0" ToolTip="{loc:Text 'Nome do plano'}" />
+                    <DockPanel Grid.Row="2" Grid.Column="2">
+                        <ComboBox x:Name="CurrencyChoice" DockPanel.Dock="Right" Width="64" Margin="6,0,0,0" ToolTip="{loc:Text 'Moeda'}" />
+                        <TextBox x:Name="PriceText" ToolTip="{loc:Text 'Preço de cada cobrança'}" />
+                    </DockPanel>
+
+                    <ComboBox x:Name="PeriodChoice" Grid.Row="4" Grid.Column="0" DisplayMemberPath="Name" ToolTip="{loc:Text 'De quanto em quanto tempo é cobrado'}" />
+                    <DatePicker x:Name="ChargedOn" Grid.Row="4" Grid.Column="2" ToolTip="{loc:Text 'O dia de uma cobrança: os ciclos começam nesse dia do mês'}" />
+                </Grid>
+                <DockPanel Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" Content="{loc:Text 'Adicionar'}" Style="{StaticResource SettingsButton}" Click="OnAdd" />
+                    <TextBlock x:Name="FormStatus" Style="{StaticResource Caption}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Text="{loc:Text 'Os preços do catálogo são de referência: confira o que você paga.'}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Style="{StaticResource SettingsScroll}" Margin="20,14,20,0">
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock x:Name="Summary" FontWeight="SemiBold" />
+                <ItemsControl x:Name="Totals" Margin="0,4,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap">
+                                <Run Text="{Binding Monthly, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryText}" />
+                                <Run Text=" · " /><Run Text="{Binding Yearly, Mode=OneWay}" />
+                                <Run Text=" · " /><Run Text="{Binding SpentThisCycle, Mode=OneWay}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock x:Name="CycleTokens" Style="{StaticResource Caption}" Margin="0,2,0,0" />
+
+                <ItemsControl x:Name="Rows" Margin="0,12,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderThickness="1" BorderBrush="{DynamicResource Divider}" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource HeaderButton}" Tag="{Binding Id}" Click="OnRemove"
+                                                ToolTip="{loc:Text 'Remover assinatura'}" Margin="6,0,0,0">
+                                            <TextBlock Text="&#xE74D;" />
+                                        </Button>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Price}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Plan}" FontWeight="SemiBold" FontSize="14" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Renewal}" Style="{StaticResource Caption}" Margin="0,2,0,6" />
+
+                                    <ProgressBar Style="{StaticResource Bar}" Value="{Binding CycleProgress, Mode=OneWay}" ToolTip="{Binding Cycle}" />
+                                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap">
+                                        <Run Text="{Binding Spent, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding MonthlyPrice, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" ToolTip="{Binding TokensDetail}">
+                                        <Run Text="{Binding Tokens, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding CostPerMillion, Mode=OneWay}" />
+                                    </TextBlock>
+
+                                    <ItemsControl ItemsSource="{Binding Limits}" Margin="0,6,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,4,0,0" ToolTip="{Binding Reset}">
+                                                    <DockPanel>
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" Style="{StaticResource Caption}" />
+                                                        <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" />
+                                                    </DockPanel>
+                                                    <ProgressBar Style="{StaticResource Bar}" Value="{Binding Percent, Mode=OneWay}" Tag="{Binding Brush}" Loaded="OnLimitBarLoaded" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock x:Name="EmptyHint" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,12,0,0"
+                           Text="{loc:Text 'Adicione os planos que você assina para ver quanto paga, quanto do ciclo já passou e quantos tokens usou nele.'}" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</local:DialogWindow>
