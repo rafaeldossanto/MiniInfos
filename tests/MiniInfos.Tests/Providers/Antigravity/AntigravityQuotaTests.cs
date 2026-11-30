@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Net.Http;
+using MiniInfos.Localization;
 using MiniInfos.Providers.Antigravity;
 using MiniInfos.Tests.Support;
 using MiniInfos.UI.Formatting;
@@ -37,6 +38,25 @@ public sealed class AntigravityQuotaTests
         Assert.Equal(new[] { TimeSpan.FromHours(5), TimeSpan.FromDays(7) }, page.QuotaGroups[1].Windows.Select(window => window.Length));
         Assert.Equal("", page.Activity);
         Assert.Equal(0, page.Total.Total);
+    }
+
+    [Fact]
+    public async Task UnavailableOrExpiredQuotasFallBackToStandardTokenWindows()
+    {
+        using var folder = new TempFolder();
+        var unavailable = new AntigravityUsage(() => [], folder.File("missing.json"), _ => Task.FromResult<string?>(null));
+        var fallback = await unavailable.ReadAsync(Now, true, false);
+        Assert.Null(fallback.QuotaGroups);
+        Assert.Equal(TimeSpan.FromHours(5), fallback.ShortWindow.Window.Length);
+        Assert.Equal(TimeSpan.FromDays(7), fallback.LongWindow.Window.Length);
+        Assert.Null(fallback.ShortWindow.Window.Limit);
+        Assert.Null(fallback.LongWindow.Window.Limit);
+        Assert.Equal(Localizer.Text("Nenhuma resposta do Antigravity ainda"), fallback.Activity);
+
+        var expired = new AntigravityUsage(() => [], folder.File("expired.json"), _ => Task.FromResult<string?>(Summary(Now.AddDays(-8))));
+        var afterReset = await expired.ReadAsync(Now, true, false);
+        Assert.Null(afterReset.QuotaGroups);
+        Assert.DoesNotContain("limites", afterReset.Updated, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

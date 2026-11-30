@@ -31,12 +31,14 @@ public sealed class AntigravityUsage : IUsageProvider
     public async Task<UsagePage> ReadAsync(DateTimeOffset now, bool isShown, bool force)
     {
         var quotaTask = _quotas.ReadAsync(now, isShown, force);
-        var (tokens, latest) = await Task.Run(() =>
+        var (tokens, latest, latestProject) = await Task.Run(() =>
         {
             lock (_gate)
             {
                 Scan(force);
-                return (_ledger.Summarize(now, FiveHours.Start(now), Week.Start(now)), _ledger.Latest);
+                var latest = _ledger.Latest;
+                var project = latest is null ? null : _ledger.Sessions().OrderByDescending(chat => chat.LastAt).FirstOrDefault()?.Source.Project;
+                return (_ledger.Summarize(now, FiveHours.Start(now), Week.Start(now)), latest, project);
             }
         });
         var snapshot = await quotaTask;
@@ -52,13 +54,18 @@ public sealed class AntigravityUsage : IUsageProvider
             group.Key switch { "Gemini Models" => "Gemini Pro · Gemini Flash", "Claude and GPT models" => "Opus · Sonnet · GPT OSS", _ => null },
             group.OrderBy(bucket => bucket.Length).Select(bucket => new PlanWindow(bucket.Length, bucket.Limit)).ToArray()))
             .OrderBy(group => group.Windows.Count).ToArray();
+        var hasGroups = groups.Length > 0;
         return new UsagePage("Antigravity", Line(shortQuota, FiveHours, shortTokens), Line(longQuota, Week, tokens.LongWindow),
             tokens.Today, tokens.Total, L.Text("Dos registros locais do Antigravity encontrados automaticamente."),
-            groups.Length > 0 ? "" : L.Text("Abra o Antigravity para consultar os limites da conta."),
+            hasGroups ? "" : Activity(latest, latestProject),
             L.Text("Os tokens incluem todos os modelos usados no Antigravity."),
-            snapshot is not null ? L.Format("limites {0}", Format.Ago(snapshot.At, now)) : Format.LastResponse(latest?.At, now),
-            L.Text("Atualizar os tokens locais e consultar os limites pelo Antigravity aberto."), groups, tokens.History);
+            hasGroups ? L.Format("limites {0}", Format.Ago(snapshot!.At, now)) : Format.LastResponse(latest?.At, now),
+            L.Text("Atualizar os tokens locais e consultar os limites pelo Antigravity aberto."),
+            hasGroups ? groups : null, tokens.History);
     }
+
+    private static string Activity(LatestResponse? latest, string? project) =>
+        latest is null ? L.Text("Nenhuma resposta do Antigravity ainda") : project ?? latest.Label ?? "Antigravity";
 
     private static WindowLine Line(AntigravityQuota? quota, PlanWindow fallback, TokenCount tokens)
     {
