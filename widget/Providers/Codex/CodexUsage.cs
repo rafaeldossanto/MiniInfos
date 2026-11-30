@@ -62,6 +62,8 @@ public sealed class CodexUsage : IUsageProvider
             session.LastAt, session.Tokens, session.ContextPercent);
     }).ToArray();
 
+    public TokenCount TokensSince(DateTimeOffset start) => _ledger.Since(start);
+
     public void Flush() => _ledger.Flush();
 
     private static string Activity(CodexUsageSnapshot snapshot)

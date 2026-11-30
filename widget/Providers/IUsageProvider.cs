@@ -23,6 +23,12 @@ public interface IUsageProvider
     /// </summary>
     IReadOnlyList<Conversation> Conversations() => [];
 
+    /// <summary>
+    /// The tokens its ledger counted from <paramref name="start"/> on, as the last <see cref="ReadAsync"/> left it: the
+    /// subscriptions dashboard asks for a billing cycle's. None for a provider that keeps no ledger.
+    /// </summary>
+    TokenCount TokensSince(DateTimeOffset start) => default;
+
     /// <summary>Writes what it keeps before the app quits.</summary>
     void Flush();
 }

@@ -103,12 +103,7 @@ public partial class PageView : UserControl
         percent.Text = hasReset ? "—" : Format.Percent(limit.PercentUsed);
         bar.Value = hasReset ? 0 : Math.Clamp(limit.PercentUsed, 0, 100);
         // The theme's brush, by reference: the bar takes the new color when the theme changes.
-        bar.SetResourceReference(ForegroundProperty, limit.PercentUsed switch
-        {
-            >= 90 => "Danger",
-            >= 70 => "Warning",
-            _ => "Accent",
-        });
+        bar.SetResourceReference(ForegroundProperty, Format.LimitBrush(limit.PercentUsed));
         var resetText = reset is { } at ? $" · {Format.Reset(at, now)}" : "";
         used.Show(line.Tokens.Total, value => $"{countText(value)} tokens{resetText}");
     }

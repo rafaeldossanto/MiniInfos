@@ -37,6 +37,34 @@ public static class Format
 
     public static string Cost(double usd) => L.Format("US$ {0}", usd.ToString("0.00", Culture));
 
+    /// <summary>An amount in its own currency, grouped by the app's language: "R$ 1.234,50", "US$ 20.00".</summary>
+    public static string Money(decimal amount, string currency) =>
+        $"{CurrencySymbol(currency)} {amount.ToString("N2", Culture)}";
+
+    /// <summary>The symbol of the currencies people most pay in; any other shows its ISO code.</summary>
+    public static string CurrencySymbol(string currency) => currency.ToUpperInvariant() switch
+    {
+        "BRL" => "R$",
+        "USD" => "US$",
+        "EUR" => "€",
+        "GBP" => "£",
+        var code => code,
+    };
+
+    /// <summary>
+    /// The theme brush for a limit's bar: blue up to 70%, yellow up to 90%, red above. A resource key, so the bar
+    /// takes the new color when the theme changes.
+    /// </summary>
+    public static string LimitBrush(double percentUsed) => percentUsed switch
+    {
+        >= 90 => "Danger",
+        >= 70 => "Warning",
+        _ => "Accent",
+    };
+
+    /// <summary>A day of a cycle, short: "12 dez", "Dec 12".</summary>
+    public static string Day(DateOnly day) => day.ToString(L.Text("d MMM"), Culture).TrimEnd('.');
+
     public static string Reset(DateTimeOffset resetsAt, DateTimeOffset now, bool remaining = false)
     {
         var left = resetsAt - now;

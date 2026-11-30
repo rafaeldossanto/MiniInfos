@@ -48,6 +48,8 @@ Assert-Selection (($newProviders.Domains -join ',') -eq 'Gemini,Kimi' -and -not 
 
 $antigravity = Get-TestSelection -Paths @('widget/Providers/Antigravity/AntigravityUsage.cs', 'tests/MiniInfos.Tests/Providers/Antigravity/AntigravityUsageTests.cs')
 Assert-Selection (($antigravity.Domains -join ',') -eq 'Antigravity' -and -not $antigravity.All) 'Antigravity selecionou domínios sem vínculo'
+$subscriptions = Get-TestSelection -Paths @('widget/Subscriptions/BillingCycle.cs')
+Assert-Selection (($subscriptions.Domains -join ',') -eq 'Desktop,Subscriptions' -and -not $subscriptions.All) 'Assinaturas perderam seu domínio ou o consumidor nativo'
 $ledger = Get-TestSelection -Paths @('widget/Providers/ResponseLedger.cs')
 Assert-Selection ($ledger.Domains -contains 'Antigravity') 'Livro-caixa compartilhado perdeu Antigravity'
 

@@ -60,6 +60,22 @@ Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são co
 
 Arraste o quadrado pra onde quiser, em qualquer direção. Pra mudar o tamanho, puxe uma borda ou um canto: tudo cresce ou encolhe junto, na mesma proporção. A posição e o tamanho ficam salvos. Botão direito: "Sempre por cima", "Voltar pro canto", "Tamanho padrão", "Esconder" e "Sair do MiniInfos".
 
+## Painel de assinaturas
+
+O terceiro botão ao lado da engrenagem abre **Assinaturas**: os planos de IA que você paga, quanto custa cada um e quanto usou no ciclo atual. Nenhum provedor informa ao MiniInfos qual plano a conta tem ou o preço dele, então as assinaturas são declaradas por você: escolha um plano do catálogo (Claude Pro, Max 5x e Max 20x, ChatGPT Plus e Pro, Google AI Pro e Ultra) ou **Personalizado**, confira o preço e a moeda, a periodicidade (mensal ou anual) e o dia de uma cobrança. Os preços do catálogo são de referência, em dólar; o painel usa sempre o que você salvou. A lista fica em `%LOCALAPPDATA%\MiniInfos\subscriptions.json`.
+
+Para cada assinatura, o painel mostra:
+
+- **Preço** da cobrança e o equivalente mensal (um plano anual dividido por 12).
+- **Ciclo atual**, do dia da cobrança até o mesmo dia do mês seguinte (ou do ano seguinte), com quanto já passou e quando renova. Uma cobrança no dia 31 cai no último dia dos meses mais curtos e volta ao 31 depois, sem escorregar.
+- **Quanto do valor já foi usado** pelo tempo: o preço vezes a parte do ciclo que passou.
+- **Tokens no ciclo**, somando os livros-caixa de todas as IAs que o plano paga (o Google AI Pro conta Gemini e Antigravity juntos), e o **custo por milhão de tokens** até agora.
+- **Limites** atuais da conta (5h, semanal ou os grupos do Antigravity), da última leitura do cartão de uso. Janelas sem leitura ou já reiniciadas não aparecem, para nunca mostrar um percentual inventado ou velho.
+
+No topo, o total por moeda, por mês e por ano: valores em moedas diferentes nunca são somados nem convertidos. Os tokens de uma IA paga por dois planos contam uma vez só no total.
+
+`SubscriptionStore` guarda as assinaturas, `PlanCatalog` lista os planos conhecidos, `BillingCycle` calcula o ciclo, `SubscriptionDashboard` junta assinaturas, livros-caixa (`IUsageProvider.TokensSince`) e as últimas páginas lidas (`UsageReadings`), e `DashboardView` entrega tudo já formatado no idioma do app. A janela `SubscriptionsWindow` só desenha essa apresentação, então um visual novo troca apenas o XAML. O domínio é compilado também no Linux e no macOS, onde a janela ainda não existe.
+
 ## Mascote na área de trabalho
 
 Em **Configurações → Mascote**, ative **Mostrar mascote** para adotar a Coruja de Atena, que vem incluída no aplicativo. Outros mascotes chegam como pacotes, pelo **+** da galeria ou pela página **Comunidade**; a escolha fica salva. O mascote fica numa janela transparente própria, funciona com todos os temas e continua disponível com o cartão escondido. É opcional e começa desativado.
@@ -170,6 +186,7 @@ Na raiz de `widget`, ficam `MiniInfos.csproj` e o ponto de entrada `App.xaml`/`A
 | `Providers/Antigravity/` | Descoberta e leitura dos metadados de uso nos bancos locais do Antigravity 2, somente em modo leitura. |
 | `Providers/Gemini/` | Conversas, caminhos e detecção do Gemini CLI. |
 | `Providers/Kimi/` | Sessões do Kimi Code e do agente do app, contexto, caminhos e detecção do Kimi. |
+| `Subscriptions/` | Assinaturas declaradas, catálogo de planos, ciclos de cobrança, o painel com uso e custos de cada plano e sua apresentação formatada. |
 | `Sources/` | Descoberta e catálogo das pastas de registros, com os modelos de entrada e resultado da busca. |
 | `Community/` | Contrato de pacotes, validação, biblioteca, importação, exportação e modelos para autores. |
 | `Community/Catalog/` | Índice, consulta à publicação `catalog`, cache, prévias sob demanda e instalação verificada. |

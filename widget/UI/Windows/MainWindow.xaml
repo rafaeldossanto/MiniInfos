@@ -78,6 +78,10 @@
                                     Click="OnConversations" ToolTip="{loc:Text 'Conversas: os tokens de cada chat'}">
                                 <TextBlock Text="&#xE8F2;" />
                             </Button>
+                            <Button x:Name="SubscriptionsButton" Style="{StaticResource HeaderButton}" FontSize="12" Margin="2,0,0,0"
+                                    Click="OnSubscriptions" ToolTip="{loc:Text 'Assinaturas: quanto você paga e usa em cada plano'}">
+                                <TextBlock Text="&#xE8C7;" />
+                            </Button>
                         </StackPanel>
 
                         <!-- Monochrome provider marks, centered in the card; the selected page's is lit. -->

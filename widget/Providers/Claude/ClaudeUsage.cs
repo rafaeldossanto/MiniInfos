@@ -69,6 +69,8 @@ public sealed class ClaudeUsage : IUsageProvider
         }).ToArray();
     }
 
+    public TokenCount TokensSince(DateTimeOffset start) => _ledger.Since(start);
+
     public void Flush() => _ledger.Flush();
 
     private static string Activity(FeedEntry? latest)

@@ -22,6 +22,7 @@
         Fonts = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.UI.Themes.'; Suite = 'Fonts' }
         Cards = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.UI.Windows.'; Suite = 'Cards' }
         Charts = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.Providers.TokenSummaryTests|FullyQualifiedName~MiniInfos.Tests.UI.Windows.UsageChartLayoutTests|FullyQualifiedName~MiniInfos.Tests.Settings.PreferencesTests'; Suite = 'Charts' }
+        Subscriptions = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.Subscriptions.'; Suite = '' }
         Formatting = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.UI.Formatting.'; Suite = '' }
         Updates = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.Updates.'; Suite = 'Updates' }
         Storage = @{ Filter = 'FullyQualifiedName~MiniInfos.Tests.Infrastructure.Storage.'; Suite = '' }
@@ -40,6 +41,9 @@
         @{ Path = '.github/workflows/release-app.yml'; All = $true; Domains = @('DesktopPackaging') }
         @{ Path = 'widget/Localization/*'; Domains = @('Localization') }
         @{ Path = 'widget/UI/Windows/ConversationsWindow.*'; Domains = @('Conversations') }
+        @{ Path = 'widget/UI/Windows/SubscriptionsWindow.*'; Domains = @('Subscriptions', 'Localization') }
+        @{ Path = 'widget/Subscriptions/*'; Domains = @('Subscriptions', 'Desktop') }
+        @{ Path = 'tests/MiniInfos.Tests/Subscriptions/*'; Domains = @('Subscriptions') }
         @{ Path = 'widget/UI/Windows/ISettingsCard.cs'; Domains = @('Cards', 'Settings', 'Conversations') }
         @{ Path = 'widget/UI/Windows/SettingsWindow.MainCard.cs'; Domains = @('Conversations', 'Settings') }
         @{ Path = 'widget/Settings/MainCardChoice.cs'; Domains = @('Conversations', 'Settings') }
@@ -85,7 +89,7 @@
         @{ Path = 'widget/UI/Styles/SettingsStyles.xaml'; Domains = @('Cards', 'Settings', 'Themes', 'Fonts', 'Mascot', 'Updates', 'Community') }
         @{ Path = 'widget/UI/Styles/*'; Domains = @('Cards', 'Settings', 'Themes', 'Fonts', 'Mascot', 'Updates', 'Conversations') }
         @{ Path = 'widget/UI/Icons/*'; Domains = @('Cards', 'Conversations') }
-        @{ Path = 'widget/UI/Formatting/*'; Domains = @('Formatting', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Updates') }
+        @{ Path = 'widget/UI/Formatting/*'; Domains = @('Formatting', 'Subscriptions', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Updates') }
         @{ Path = 'widget/Assets/Fonts/*'; Domains = @('Fonts') }
         @{ Path = 'widget/Assets/athena-owl-*'; Domains = @('Mascot') }
         @{ Path = 'widget/Assets/athena-header.png'; Domains = @('Themes') }
@@ -97,9 +101,9 @@
         @{ Path = 'widget/Providers/Antigravity/*'; Domains = @('Antigravity') }
         @{ Path = 'widget/Providers/Gemini/*'; Domains = @('Gemini') }
         @{ Path = 'widget/Providers/Kimi/*'; Domains = @('Kimi') }
-        @{ Path = 'widget/Providers/Token*.cs'; Domains = @('Providers', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Charts', 'Mascot', 'Conversations', 'Desktop') }
-        @{ Path = 'widget/Providers/UsagePage.cs'; Domains = @('Providers', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Charts', 'Mascot', 'Conversations', 'Desktop') }
-        @{ Path = 'widget/Providers/*'; Domains = @('Providers', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Mascot', 'Conversations') }
+        @{ Path = 'widget/Providers/Token*.cs'; Domains = @('Providers', 'Subscriptions', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Charts', 'Mascot', 'Conversations', 'Desktop') }
+        @{ Path = 'widget/Providers/UsagePage.cs'; Domains = @('Providers', 'Subscriptions', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Charts', 'Mascot', 'Conversations', 'Desktop') }
+        @{ Path = 'widget/Providers/*'; Domains = @('Providers', 'Subscriptions', 'Claude', 'Codex', 'Antigravity', 'Gemini', 'Kimi', 'Cards', 'Mascot', 'Conversations') }
         @{ Path = 'widget/Sources/WslClaudeSources.cs'; Domains = @('Sources', 'Claude', 'Desktop') }
         @{ Path = 'widget/Sources/*'; Domains = @('Sources', 'Claude', 'Codex', 'Kimi') }
         @{ Path = 'widget/Settings/PageSelection.cs'; Domains = @('Cards', 'Settings', 'Desktop') }

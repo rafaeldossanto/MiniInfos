@@ -14,6 +14,6 @@
     <Using Include="Xunit" />
     <ProjectReference Include="../../desktop/MiniInfos.Desktop.csproj" />
     <Compile Include="../MiniInfos.Tests/Providers/**/*.cs" Exclude="../MiniInfos.Tests/Providers/Codex/CodexCliTests.cs" LinkBase="Shared/Providers" />
-    <Compile Include="../MiniInfos.Tests/Sources/*.cs;../MiniInfos.Tests/Infrastructure/Storage/*.cs;../MiniInfos.Tests/Support/TempFolder.cs;../MiniInfos.Tests/Support/LanguageDefaults.cs" LinkBase="Shared" />
+    <Compile Include="../MiniInfos.Tests/Subscriptions/*.cs;../MiniInfos.Tests/Sources/*.cs;../MiniInfos.Tests/Infrastructure/Storage/*.cs;../MiniInfos.Tests/Support/TempFolder.cs;../MiniInfos.Tests/Support/LanguageDefaults.cs" LinkBase="Shared" />
   </ItemGroup>
 </Project>
