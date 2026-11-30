@@ -56,7 +56,7 @@ Na engrenagem, em **Configurações → Aparência → Tema**, **Simples** usa o
 
 A fila de temas mostra os quatro escolhidos por último, o atual primeiro, sejam embutidos ou da comunidade. **Biblioteca**, o primeiro botão abaixo dela, abre todos os temas em cartões com prévia, como na página Comunidade: **Usar** aplica o tema e o leva para o início da fila, e **Mais temas na Comunidade** abre o catálogo de temas.
 
-Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são consultados em segundo plano a cada minuto, só enquanto a página do Codex está na tela, e a tela nunca espera por eles. O botão ↻, ao lado do ✕, força uma consulta na hora da página aberta (também em "Atualizar agora", no botão direito e no ícone da bandeja). Os % do Claude mudam quando algum chat do Claude Code recebe resposta, porque é dela que eles vêm.
+Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são consultados em segundo plano a cada minuto, só enquanto a página do Codex está na tela, e a tela nunca espera por eles. O botão ↻, ao lado do ✕, força uma consulta na hora da página aberta (também em "Atualizar agora", no botão direito e no ícone da bandeja). Os % do Claude vêm do mod a cada resposta de um chat do Claude Code e, como reserva, da própria conta: enquanto a página do Claude está na tela, o MiniInfos pergunta os limites à Anthropic a cada 2 minutos com o login que o Claude Code já guarda em `.credentials.json` (só lê o token; se ele venceu, espera o Claude Code renová-lo). Vale a leitura mais nova das duas.
 
 Arraste o quadrado pra onde quiser, em qualquer direção. Pra mudar o tamanho, puxe uma borda ou um canto: tudo cresce ou encolhe junto, na mesma proporção. A posição e o tamanho ficam salvos. Botão direito: "Sempre por cima", "Voltar pro canto", "Tamanho padrão", "Esconder" e "Sair do MiniInfos".
 
@@ -126,7 +126,7 @@ Quando sai uma versão nova, aparece uma linha logo acima do cartão, numa janel
 
 O MiniInfos inicia com o Windows, escondido (atalho em `shell:startup` com o argumento legado `--with-claude`). Ele aparece quando a janela do app Claude, do app Codex, do app Kimi ou do Antigravity abre, e some quando o último fecha. O app do Codex da Microsoft Store roda como `ChatGPT.exe`: só conta o que vem do pacote do Codex, então abrir o ChatGPT comum não mostra o quadrado. Também conta como Claude aberto qualquer chat do Claude Code rodando no terminal ou num editor: o mod avisa "estou vivo" a cada 30 s e "terminei" ao fechar. Um chat que morre sem avisar conta como fechado depois de 90 s. Chats do Codex CLI, do Gemini CLI e do Kimi Code sem janela própria não acionam a abertura automática; você ainda pode abrir o MiniInfos pelo Menu Iniciar ou pela bandeja.
 
-Os chats normais do claude.ai (aba Chat) já entram nos % de 5h e semanal, porque o limite é um só pra conta. Mas o % só se atualiza quando chega uma resposta do Claude Code, e os tokens desses chats não entram: o claude.ai não guarda nem mostra a contagem.
+Os chats normais do claude.ai (aba Chat), os chats de projeto e as sessões do Claude Code na nuvem já entram nos % de 5h e semanal, porque o limite é um só pra conta, e a consulta à conta atualiza o % mesmo sem nenhum chat local. Os tokens desses chats não entram: eles rodam em outra máquina e não deixam transcrição neste computador.
 
 O ✕ (e o Alt+F4) só esconde: ele volta na próxima vez que uma janela acompanhada abrir. "Sair do MiniInfos" encerra de vez, até o próximo login no Windows.
 

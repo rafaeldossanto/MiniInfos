@@ -75,16 +75,13 @@ public static class FeedReader
         return new FeedState(latest, limits, limitsUpdated, hasOpenChat, entries);
     }
 
-    /// <summary>
-    /// Each chat keeps the reading of its own last answer, so an idle chat holds an old one.
-    /// The current window is the one that resets last, and inside a window the use only grows:
-    /// its highest reading is the newest.
-    /// </summary>
-    private static (FeedEntry Entry, RateLimit Limit) CurrentReading(IEnumerable<(FeedEntry Entry, RateLimit Limit)> readings) =>
-        readings
-            .OrderByDescending(reading => reading.Limit.ResetsAtTime ?? DateTimeOffset.MinValue)
-            .ThenByDescending(reading => reading.Limit.PercentUsed)
-            .First();
+    /// <summary>Each chat keeps the reading of its own last answer, so an idle chat holds an old one.</summary>
+    private static (FeedEntry Entry, RateLimit Limit) CurrentReading(IEnumerable<(FeedEntry Entry, RateLimit Limit)> readings)
+    {
+        var list = readings.ToList();
+        var newest = RateLimit.Newest(list.Select(reading => reading.Limit));
+        return list.First(reading => ReferenceEquals(reading.Limit, newest));
+    }
 
     private static FeedEntry? TryRead(string file)
     {
