@@ -56,7 +56,7 @@ Na engrenagem, em **Configurações → Aparência → Tema**, **Simples** usa o
 
 A fila de temas mostra os quatro escolhidos por último, o atual primeiro, sejam embutidos ou da comunidade. **Biblioteca**, o primeiro botão abaixo dela, abre todos os temas em cartões com prévia, como na página Comunidade: **Usar** aplica o tema e o leva para o início da fila, e **Mais temas na Comunidade** abre o catálogo de temas.
 
-Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são consultados em segundo plano a cada minuto, só enquanto a página do Codex está na tela, e a tela nunca espera por eles. O botão ↻, ao lado do ✕, força uma consulta na hora da página aberta (também em "Atualizar agora", no botão direito e no ícone da bandeja). Os % do Claude vêm do mod a cada resposta de um chat do Claude Code e, como reserva, da própria conta: enquanto a página do Claude está na tela, o MiniInfos pergunta os limites à Anthropic a cada 2 minutos com o login que o Claude Code já guarda em `.credentials.json` (só lê o token; se ele venceu, espera o Claude Code renová-lo). Vale a leitura mais nova das duas.
+Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são consultados em segundo plano a cada minuto, só enquanto a página do Codex está na tela, e a tela nunca espera por eles. O botão ↻, ao lado do ✕, força uma consulta na hora da página aberta (também em "Atualizar agora", no botão direito e no ícone da bandeja). Para o Claude, o MiniInfos usa os percentuais informados pela Anthropic. A consulta ocorre a cada 2 minutos enquanto a página está na tela, usando o token que o Claude Code guarda em `.credentials.json`. Se o token venceu, o MiniInfos espera o Claude Code renová-lo. Quando a conta não informa uma janela, o cartão usa o registro mais recente do mod para essa janela.
 
 Arraste o quadrado pra onde quiser, em qualquer direção. Pra mudar o tamanho, puxe uma borda ou um canto: tudo cresce ou encolhe junto, na mesma proporção. A posição e o tamanho ficam salvos. Botão direito: "Sempre por cima", "Voltar pro canto", "Tamanho padrão", "Esconder" e "Sair do MiniInfos".
 
@@ -235,7 +235,7 @@ Quando um chat do Claude usa um `CLAUDE_CONFIG_DIR` próprio, o mod publica some
 
 Os leitores acompanham todas as fontes descobertas, sem precisar reiniciar ou preencher caminhos nas configurações. No Claude, usam `projects` e `miniinfos/sessions`; no Codex, `sessions` e `archived_sessions`. A busca depende de pastas locais acessíveis e de sinais reconhecíveis, como as variáveis, os avisos do mod e a estrutura de dados dessas ferramentas.
 
-Os limites são da conta, não de um chat. Cada chat guarda a leitura da última resposta que recebeu, então um chat parado fica com uma leitura velha. Dentro de uma mesma janela o uso só cresce, então o app fica com a maior leitura da janela que reinicia por último.
+O mod registra o horário em que cada chat do Claude Code publicou a leitura. O MiniInfos usa esse horário para escolher o registro mais recente de cada janela, inclusive se o percentual cair após um reset manual e o horário de renovação continuar igual.
 
 Os tokens do Claude ficam num livro-caixa próprio em `%LOCALAPPDATA%\MiniInfos\ledger.json`. Assim o total não cai quando o Claude Code apaga históricos antigos. Cada resposta conta uma vez só, pelo id da mensagem, e o total soma entrada, saída, cache lido e cache escrito.
 

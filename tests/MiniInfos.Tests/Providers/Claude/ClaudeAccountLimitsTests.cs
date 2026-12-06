@@ -71,31 +71,39 @@ public sealed class ClaudeAccountLimitsTests : IDisposable
         Assert.Null(await account.ReadAsync(Now.AddMinutes(16), isShown: false, force: false));
     }
 
-    [Fact]
-    public void TheNewerOfModAndAccountWins()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-24)]
+    public async Task RefreshUsesTheAccountAfterAResetAndFallsBackForMissingWindows(int resetChangeHours)
     {
-        var reset = Now.AddHours(2).ToString("O");
+        var reset = Now.AddDays(2);
+        var updatedReset = reset.AddHours(resetChangeHours);
         var feed = new Dictionary<string, RateLimit>
         {
-            ["five_hour"] = new("five_hour", 20, reset),
-            ["seven_day"] = new("seven_day", 50, Now.AddDays(3).ToString("O")),
+            ["five_hour"] = new("five_hour", 2, Now.AddHours(2).ToString("O")),
+            ["seven_day"] = new("seven_day", 99, reset.ToString("O")),
         };
-        var account = new AccountLimits(Now, new Dictionary<string, RateLimit>
-        {
-            ["five_hour"] = new("five_hour", 35, reset),
-            ["seven_day"] = new("seven_day", 10, Now.AddDays(2).ToString("O")),
-        });
+        var answers = new Queue<string>([WeeklyAnswer(99, reset), WeeklyAnswer(85, updatedReset)]);
+        var reader = new ClaudeAccountLimits(_ => Task.FromResult<string?>(answers.Dequeue()));
 
-        var merged = ClaudeAccountLimits.Merge(feed, account);
+        var before = await reader.ReadAsync(Now, isShown: true, force: false);
+        Assert.Equal(99, ClaudeAccountLimits.Merge(feed, before)["seven_day"].PercentUsed);
 
-        Assert.Equal(35, merged["five_hour"].PercentUsed);
-        Assert.Equal(50, merged["seven_day"].PercentUsed);
+        var after = await reader.ReadAsync(Now.AddSeconds(10), isShown: true, force: true);
+        var merged = ClaudeAccountLimits.Merge(feed, after);
+
+        Assert.Equal(85, merged["seven_day"].PercentUsed);
+        Assert.Equal(updatedReset, merged["seven_day"].ResetsAtTime);
+        Assert.Same(feed["five_hour"], merged["five_hour"]);
         Assert.Same(feed, ClaudeAccountLimits.Merge(feed, null));
-        Assert.Equal(35, ClaudeAccountLimits.Merge(new Dictionary<string, RateLimit>(), account)["five_hour"].PercentUsed);
+        Assert.Equal(85, ClaudeAccountLimits.Merge(new Dictionary<string, RateLimit>(), after)["seven_day"].PercentUsed);
     }
 
     private static string Answer(double used) =>
         JsonSerializer.Serialize(new { five_hour = new { utilization = used, resets_at = Now.AddHours(3).ToString("O") } });
+
+    private static string WeeklyAnswer(double used, DateTimeOffset reset) =>
+        JsonSerializer.Serialize(new { seven_day = new { utilization = used, resets_at = reset.ToString("O") } });
 
     private string Login(string folder, string token, DateTimeOffset expiresAt)
     {

@@ -13,7 +13,7 @@ public sealed record AccountLimits(DateTimeOffset At, IReadOnlyDictionary<string
 /// The plan's limits asked of Anthropic with the login Claude Code keeps on this computer. They are the account's,
 /// so they count chats the mod never sees: a project thread or a cloud session runs Claude Code on another machine.
 /// The login is only read: an expired token waits for Claude Code to renew it, since renewing here would sign it out.
-/// The endpoint is not documented, so the mod's readings stay first and this only fills in or moves them forward.
+/// The mod supplies any windows missing from the recent account reading.
 /// </summary>
 public sealed class ClaudeAccountLimits
 {
@@ -58,14 +58,14 @@ public sealed class ClaudeAccountLimits
         }
     }
 
-    /// <summary>The mod's reading of each kind, or the account's where it is newer: the later window, else the higher use in it.</summary>
+    /// <summary>Use the account's reading when available, including lower percentages after a reset.</summary>
     public static IReadOnlyDictionary<string, RateLimit> Merge(IReadOnlyDictionary<string, RateLimit> feed, AccountLimits? account)
     {
         if (account is null) return feed;
         var merged = new Dictionary<string, RateLimit>(feed);
         foreach (var (kind, limit) in account.Limits)
         {
-            merged[kind] = merged.TryGetValue(kind, out var mod) ? RateLimit.Newest([mod, limit]) : limit;
+            merged[kind] = limit;
         }
 
         return merged;

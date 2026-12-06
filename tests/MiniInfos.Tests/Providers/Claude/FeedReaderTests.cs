@@ -23,11 +23,31 @@ public sealed class FeedReaderTests : IDisposable
         Assert.True(state.HasOpenChat);
     }
 
-    private void Write(string folder, DateTimeOffset at, double used) =>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-24)]
+    public void UsesTheWeeklyReadingPublishedAfterAResetEvenWhenAnOldChatIsStillAlive(int resetChangeHours)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var reset = now.AddDays(2);
+        var updatedReset = reset.AddHours(resetChangeHours);
+        var published = now.AddMinutes(-1);
+        Write("old", published.AddDays(-3), 99, "seven_day", reset, aliveAt: now);
+        Write("reset", published, 85, "seven_day", updatedReset);
+
+        var state = FeedReader.Read(now, [Path.Combine(_folder.Path, "reset"), Path.Combine(_folder.Path, "old")]);
+
+        Assert.Equal(85, state.Limits["seven_day"].PercentUsed);
+        Assert.Equal(updatedReset, state.Limits["seven_day"].ResetsAtTime);
+        Assert.Equal(DateTimeOffset.FromUnixTimeMilliseconds(published.ToUnixTimeMilliseconds()), state.LimitsUpdated);
+        Assert.True(state.HasOpenChat);
+    }
+
+    private void Write(string folder, DateTimeOffset at, double used, string kind = "five_hour", DateTimeOffset? resetsAt = null, DateTimeOffset? aliveAt = null) =>
         File.WriteAllText(_folder.File(folder, "chat.json"), JsonSerializer.Serialize(new
         {
             sessionId = folder,
-            updatedAt = at.ToUnixTimeMilliseconds(), answeredAt = at.ToUnixTimeMilliseconds(), aliveAt = at.ToUnixTimeMilliseconds(),
-            rateLimits = new[] { new { kind = "five_hour", percentUsed = used, resetsAt = at.AddHours(5).ToString("O") } },
+            updatedAt = at.ToUnixTimeMilliseconds(), answeredAt = at.ToUnixTimeMilliseconds(), aliveAt = (aliveAt ?? at).ToUnixTimeMilliseconds(),
+            rateLimits = new[] { new { kind, percentUsed = used, resetsAt = (resetsAt ?? at.AddHours(5)).ToString("O") } },
         }));
 }

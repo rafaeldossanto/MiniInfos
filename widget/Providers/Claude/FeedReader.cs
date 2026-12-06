@@ -66,21 +66,14 @@ public static class FeedReader
         var readings = entries
             .SelectMany(entry => (entry.RateLimits ?? []).Select(limit => (Entry: entry, Limit: limit)))
             .ToList();
+        // A manual reset can lower the percentage without changing the reset time. Heartbeats carry the previous reading.
         var limits = readings
             .GroupBy(reading => reading.Limit.Kind)
-            .ToDictionary(group => group.Key, group => CurrentReading(group).Limit);
+            .ToDictionary(group => group.Key, group => group.MaxBy(reading => reading.Entry.UpdatedAt).Limit);
         DateTimeOffset? limitsUpdated = readings.Count > 0 ? readings.Max(reading => reading.Entry.Updated) : null;
         var hasOpenChat = entries.Any(entry => entry.EndedAt is null && entry.AliveAt is not null && now - entry.LastSeen <= SilentFor);
 
         return new FeedState(latest, limits, limitsUpdated, hasOpenChat, entries);
-    }
-
-    /// <summary>Each chat keeps the reading of its own last answer, so an idle chat holds an old one.</summary>
-    private static (FeedEntry Entry, RateLimit Limit) CurrentReading(IEnumerable<(FeedEntry Entry, RateLimit Limit)> readings)
-    {
-        var list = readings.ToList();
-        var newest = RateLimit.Newest(list.Select(reading => reading.Limit));
-        return list.First(reading => ReferenceEquals(reading.Limit, newest));
     }
 
     private static FeedEntry? TryRead(string file)
