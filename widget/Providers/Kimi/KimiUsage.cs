@@ -71,6 +71,8 @@ public sealed class KimiUsage : IUsageProvider
         }).ToArray();
     }
 
+    public TokenCount TokensSince(DateTimeOffset start) => _ledger.Since(start);
+
     public void Flush() => _ledger.Flush();
 
     private static string Activity(LatestResponse? latest, double? context)

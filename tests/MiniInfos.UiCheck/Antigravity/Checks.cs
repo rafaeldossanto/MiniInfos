@@ -48,6 +48,25 @@ internal static partial class Program
             Render(window, System.IO.Path.Combine(pictures, "antigravity-split-light.png"));
         }
         finally { window.PrepareToQuit(); window.Close(); store.Forget(); preferences.Theme = priorTheme; }
+
+        var fallbackStore = MiniInfos.Infrastructure.Storage.CardStore.NewExtra(new CardSettings(60, 60, 1, false, "antigravity"));
+        var fallback = new MainWindow([new MiniInfos.Providers.Antigravity.AntigravityUsage(() => [],
+            System.IO.Path.Combine(pictures, "antigravity-fallback-ledger.json"), _ => Task.FromResult<string?>(null))],
+            preferences, fallbackStore, CardKind.Extra);
+        try
+        {
+            fallback.Show();
+            PumpUntil(() => fallback.Opacity == 1 && Find<StackPanel>(Columns(fallback)[0], "Numbers").Visibility == Visibility.Visible, TimeSpan.FromSeconds(8));
+            var column = Columns(fallback)[0];
+            Check(Find<StackPanel>(column, "StandardWindows").Visibility == Visibility.Visible
+                && Find<QuotaGroupsView>(column, "GroupedWindows").Visibility == Visibility.Collapsed
+                && Find<TextBlock>(column, "QuotaStatus").Visibility == Visibility.Collapsed,
+                "unavailable Antigravity quotas fall back to the standard 5h and weekly token windows");
+            Check(Find<TextBlock>(column, "ShortLabel").Text == "Janela 5h" && Find<TextBlock>(column, "LongLabel").Text == "Semanal",
+                "the fallback card shows the 5h and weekly labels");
+            Check(Find<TextBlock>(column, "ChatText").Visibility == Visibility.Visible, "the bottom activity line stays visible in fallback mode");
+        }
+        finally { fallback.PrepareToQuit(); fallback.Close(); fallbackStore.Forget(); }
     }
 
     private static IEnumerable<DependencyObject> QuotaVisuals(DependencyObject parent)

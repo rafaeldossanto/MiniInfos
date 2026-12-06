@@ -92,6 +92,11 @@ public sealed class ResponseLedger
         lock (_gate) return TokenSummary.Of(_messages.Values, now, shortWindowStart, longWindowStart);
     }
 
+    public TokenCount Since(DateTimeOffset start)
+    {
+        lock (_gate) return TokenCount.Since(_messages.Values, start);
+    }
+
     /// <summary>The tokens of each conversation, worked out again only after a scan counted something new.</summary>
     public IReadOnlyList<SessionTally> Sessions()
     {

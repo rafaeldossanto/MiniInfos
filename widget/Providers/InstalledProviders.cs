@@ -18,6 +18,9 @@ public sealed class InstalledProviders
         Shown = Choose(all, Installed(all));
     }
 
+    /// <summary>Every provider, installed or not, in the order of the cards' pages.</summary>
+    public IReadOnlyList<IUsageProvider> All => _all;
+
     /// <summary>In the order of the full list.</summary>
     public IReadOnlyList<IUsageProvider> Shown { get; private set; }
 

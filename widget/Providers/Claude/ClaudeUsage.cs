@@ -5,7 +5,7 @@ using MiniInfos.UI.Formatting;
 namespace MiniInfos.Providers.Claude;
 
 /// <summary>
-/// Claude's page: the plan's limits as the miniinfos mod publishes them from each chat, and the
+/// Claude's page: the plan's limits as the account reports them or as the miniinfos mod publishes them from each chat, and the
 /// tokens of every Claude Code chat from its transcripts.
 /// </summary>
 public sealed class ClaudeUsage : IUsageProvider
@@ -17,10 +17,15 @@ public sealed class ClaudeUsage : IUsageProvider
     private static readonly TimeSpan Week = TimeSpan.FromDays(7);
 
     private readonly ClaudeUsageLedger _ledger;
+    private readonly ClaudeAccountLimits _account;
     private readonly TitleCache _titles = new();
     private FeedState? _lastFeed;
 
-    public ClaudeUsage(ClaudeUsageLedger? ledger = null) => _ledger = ledger ?? ClaudeUsageLedger.Load();
+    public ClaudeUsage(ClaudeUsageLedger? ledger = null, ClaudeAccountLimits? account = null)
+    {
+        _ledger = ledger ?? ClaudeUsageLedger.Load();
+        _account = account ?? new ClaudeAccountLimits();
+    }
 
     public string Id => "claude";
 
@@ -34,8 +39,11 @@ public sealed class ClaudeUsage : IUsageProvider
         if (force) await UsageSources.Shared.RefreshAsync();
         var feed = await Task.Run(() => FeedReader.Read(now));
         _lastFeed = feed;
-        var fiveHour = new PlanWindow(FiveHours, feed.Limits.GetValueOrDefault(FiveHourKind));
-        var week = new PlanWindow(Week, feed.Limits.GetValueOrDefault(WeekKind));
+        var account = await _account.ReadAsync(now, isShown, force);
+        var limits = ClaudeAccountLimits.Merge(feed.Limits, account);
+        var fiveHour = new PlanWindow(FiveHours, limits.GetValueOrDefault(FiveHourKind));
+        var week = new PlanWindow(Week, limits.GetValueOrDefault(WeekKind));
+        var updated = account?.At ?? feed.LimitsUpdated;
 
         var tokens = await Task.Run(() =>
         {
@@ -52,8 +60,8 @@ public sealed class ClaudeUsage : IUsageProvider
             L.Text("Dos históricos locais do Claude encontrados automaticamente."),
             Activity(feed.Latest),
             L.Text("Chat que respondeu por último"),
-            feed.LimitsUpdated is { } updated ? L.Format("atualizado {0}", Format.Ago(updated, now)) : L.Text("sem dados ainda"),
-            L.Text("Atualizar agora. Os % mudam quando um chat do Claude Code recebe resposta."), History: tokens.History);
+            updated is { } at ? L.Format("atualizado {0}", Format.Ago(at, now)) : L.Text("sem dados ainda"),
+            L.Text("Atualizar agora"), History: tokens.History);
     }
 
     /// <summary>Each chat of its transcripts: its name in the app (else its folder), and its context as the mod last wrote it.</summary>
@@ -68,6 +76,8 @@ public sealed class ClaudeUsage : IUsageProvider
                 chat.LastAt, chat.Tokens, contexts.GetValueOrDefault(chat.Session));
         }).ToArray();
     }
+
+    public TokenCount TokensSince(DateTimeOffset start) => _ledger.Since(start);
 
     public void Flush() => _ledger.Flush();
 

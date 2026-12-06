@@ -40,6 +40,8 @@ public sealed class ClaudeUsageLedger
 
     public IReadOnlyList<SessionTally> Sessions() => _ledger.Sessions();
 
+    public TokenCount Since(DateTimeOffset start) => _ledger.Since(start);
+
     public void Flush() => _ledger.Flush();
 
     /// <summary>One response is written once per content block, all under the message's id, with its chat's id and folder.</summary>

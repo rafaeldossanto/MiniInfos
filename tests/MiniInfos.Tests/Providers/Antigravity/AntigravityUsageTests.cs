@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.Data.Sqlite;
 using MiniInfos.Infrastructure.Desktop;
+using MiniInfos.Localization;
 using MiniInfos.Providers;
 using MiniInfos.Providers.Antigravity;
 using MiniInfos.Tests.Support;
@@ -36,8 +37,12 @@ public sealed class AntigravityUsageTests : IDisposable
         var usage = Usage();
         var first = await usage.ReadAsync(Now, true, false);
         Assert.Equal(190, first.Total.Total);
+        Assert.Equal(190, first.ShortWindow.Tokens.Total);
+        Assert.Equal(190, first.LongWindow.Tokens.Total);
         Assert.Null(first.ShortWindow.Window.Limit);
         Assert.Null(first.LongWindow.Window.Limit);
+        Assert.Null(first.QuotaGroups);
+        Assert.Equal("project", first.Activity);
         Assert.Equal("Antigravity", first.Title);
         Insert(db, 4, Metadata("b", 200, 40)); // Committed in WAL, while the application keeps its connection open.
         var next = await usage.ReadAsync(Now, true, false);
@@ -68,6 +73,8 @@ public sealed class AntigravityUsageTests : IDisposable
     {
         var empty = await Usage().ReadAsync(Now, true, false);
         Assert.Equal(0, empty.Total.Total);
+        Assert.Null(empty.QuotaGroups);
+        Assert.Equal(Localizer.Text("Nenhuma resposta do Antigravity ainda"), empty.Activity);
         Assert.False(File.Exists(Database));
         using (var db = CreateDatabase()) Insert(db, 1, Metadata("a", 10, 5));
         var before = File.ReadAllBytes(Database);

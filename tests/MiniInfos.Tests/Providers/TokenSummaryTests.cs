@@ -24,6 +24,16 @@ public sealed class TokenSummaryTests
     }
 
     [Fact]
+    public void TokensSinceAMomentCountItAndEverythingAfter()
+    {
+        LedgerEntry[] entries = [new(Now.AddDays(-1).ToUnixTimeSeconds(), 100, 0, 0, 0), new(Now.ToUnixTimeSeconds(), 1, 2, 3, 4)];
+
+        Assert.Equal(new TokenCount(1, 2, 3, 4), TokenCount.Since(entries, Now));
+        Assert.Equal(110, TokenCount.Since(entries, Now.AddDays(-1)).Total);
+        Assert.Equal(default, TokenCount.Since(entries, Now.AddSeconds(1)));
+    }
+
+    [Fact]
     public void HistoryAgesOutWithoutNewResponsesAndDoesNotChangeTheTotal()
     {
         LedgerEntry[] entries = [new(Now.ToUnixTimeSeconds(), 12, 3, 5, 2)];

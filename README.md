@@ -21,7 +21,7 @@ Na página do Codex, o mesmo desenho mostra os percentuais e horários de reiní
 
 As páginas do **Gemini** e do **Kimi** mostram só tokens: o MiniInfos lê seus registros locais sem usar credenciais para consultar limites da conta. As duas janelas contam os tokens das últimas 5 horas e dos últimos 7 dias, sem %, e o cabeçalho diz quando chegou a última resposta.
 
-- **Antigravity:** os registros locais do agente do Antigravity 2, em `~/.gemini/antigravity/conversations/*.db`. Tem página própria; usar Gemini ou outro modelo dentro do Antigravity conta nessa página, sem misturar com o Gemini CLI. Entrada, saída e cache vêm dos metadados registrados pelo agente; raciocínio já está incluído na saída. As cotas reais aparecem por grupo de modelos, com porcentagem usada, barras finas e reinício. Grupos com duas janelas mostram 5h e semanal lado a lado; um grupo com cota apenas semanal, como o Argon em certos planos, não ganha uma janela de 5h fictícia. Tokens hoje e total continuam somando todos os modelos.
+- **Antigravity:** os registros locais do agente do Antigravity 2, em `~/.gemini/antigravity/conversations/*.db`. Tem página própria; usar Gemini ou outro modelo dentro do Antigravity conta nessa página, sem misturar com o Gemini CLI. Entrada, saída e cache vêm dos metadados registrados pelo agente; raciocínio já está incluído na saída. Quando disponíveis, as cotas reais aparecem por grupo de modelos, com porcentagem usada, barras finas e reinício (grupos com duas janelas mostram 5h e semanal lado a lado; um grupo com cota apenas semanal, como o Argon em certos planos, não ganha uma janela de 5h fictícia). Quando os limites da conta não estão disponíveis, a página volta para as janelas locais de 5h e semanal de tokens, sem %, como no Gemini e no Kimi. Tokens hoje e total continuam somando todos os modelos.
 - **Gemini:** as conversas do Gemini CLI (`gemini` no terminal). O site gemini.google.com não deixa registros no PC. A linha de baixo mostra o modelo que respondeu por último.
 - **Kimi:** as sessões do Kimi Code (`kimi` no terminal) e o modo agente do app desktop do Kimi, que roda o Kimi Code por dentro. O chat comum do app não deixa registros no PC. A linha de baixo mostra o projeto ou "App Kimi", com o contexto da conversa do agente.
 
@@ -56,9 +56,25 @@ Na engrenagem, em **Configurações → Aparência → Tema**, **Simples** usa o
 
 A fila de temas mostra os quatro escolhidos por último, o atual primeiro, sejam embutidos ou da comunidade. **Biblioteca**, o primeiro botão abaixo dela, abre todos os temas em cartões com prévia, como na página Comunidade: **Usar** aplica o tema e o leva para o início da fila, e **Mais temas na Comunidade** abre o catálogo de temas.
 
-Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são consultados em segundo plano a cada minuto, só enquanto a página do Codex está na tela, e a tela nunca espera por eles. O botão ↻, ao lado do ✕, força uma consulta na hora da página aberta (também em "Atualizar agora", no botão direito e no ícone da bandeja). Os % do Claude mudam quando algum chat do Claude Code recebe resposta, porque é dela que eles vêm.
+Ele lê os registros locais a cada 3 segundos. Os limites da conta Codex são consultados em segundo plano a cada minuto, só enquanto a página do Codex está na tela, e a tela nunca espera por eles. O botão ↻, ao lado do ✕, força uma consulta na hora da página aberta (também em "Atualizar agora", no botão direito e no ícone da bandeja). Para o Claude, o MiniInfos usa os percentuais informados pela Anthropic. A consulta ocorre a cada 2 minutos enquanto a página está na tela, usando o token que o Claude Code guarda em `.credentials.json`. Se o token venceu, o MiniInfos espera o Claude Code renová-lo. Quando a conta não informa uma janela, o cartão usa o registro mais recente do mod para essa janela.
 
 Arraste o quadrado pra onde quiser, em qualquer direção. Pra mudar o tamanho, puxe uma borda ou um canto: tudo cresce ou encolhe junto, na mesma proporção. A posição e o tamanho ficam salvos. Botão direito: "Sempre por cima", "Voltar pro canto", "Tamanho padrão", "Esconder" e "Sair do MiniInfos".
+
+## Painel de assinaturas
+
+O terceiro botão ao lado da engrenagem abre **Assinaturas**: os planos de IA que você paga, quanto custa cada um e quanto usou no ciclo atual. Nenhum provedor informa ao MiniInfos qual plano a conta tem ou o preço dele, então as assinaturas são declaradas por você: escolha um plano do catálogo (Claude Pro, Max 5x e Max 20x, ChatGPT Plus e Pro, Google AI Pro e Ultra) ou **Personalizado**, confira o preço e a moeda, a periodicidade (mensal ou anual) e o dia de uma cobrança. Os preços do catálogo são de referência, em dólar; o painel usa sempre o que você salvou. A lista fica em `%LOCALAPPDATA%\MiniInfos\subscriptions.json`.
+
+Para cada assinatura, o painel mostra:
+
+- **Preço** da cobrança e o equivalente mensal (um plano anual dividido por 12).
+- **Ciclo atual**, do dia da cobrança até o mesmo dia do mês seguinte (ou do ano seguinte), com quanto já passou e quando renova. Uma cobrança no dia 31 cai no último dia dos meses mais curtos e volta ao 31 depois, sem escorregar.
+- **Quanto do valor já foi usado** pelo tempo: o preço vezes a parte do ciclo que passou.
+- **Tokens no ciclo**, somando os livros-caixa de todas as IAs que o plano paga (o Google AI Pro conta Gemini e Antigravity juntos), e o **custo por milhão de tokens** até agora.
+- **Limites** atuais da conta (5h, semanal ou os grupos do Antigravity), da última leitura do cartão de uso. Janelas sem leitura ou já reiniciadas não aparecem, para nunca mostrar um percentual inventado ou velho.
+
+No topo, o total por moeda, por mês e por ano: valores em moedas diferentes nunca são somados nem convertidos. Os tokens de uma IA paga por dois planos contam uma vez só no total.
+
+`SubscriptionStore` guarda as assinaturas, `PlanCatalog` lista os planos conhecidos, `BillingCycle` calcula o ciclo, `SubscriptionDashboard` junta assinaturas, livros-caixa (`IUsageProvider.TokensSince`) e as últimas páginas lidas (`UsageReadings`), e `DashboardView` entrega tudo já formatado no idioma do app. A janela `SubscriptionsWindow` só desenha essa apresentação, então um visual novo troca apenas o XAML. O domínio é compilado também no Linux e no macOS, onde a janela ainda não existe.
 
 ## Mascote na área de trabalho
 
@@ -110,7 +126,7 @@ Quando sai uma versão nova, aparece uma linha logo acima do cartão, numa janel
 
 O MiniInfos inicia com o Windows, escondido (atalho em `shell:startup` com o argumento legado `--with-claude`). Ele aparece quando a janela do app Claude, do app Codex, do app Kimi ou do Antigravity abre, e some quando o último fecha. O app do Codex da Microsoft Store roda como `ChatGPT.exe`: só conta o que vem do pacote do Codex, então abrir o ChatGPT comum não mostra o quadrado. Também conta como Claude aberto qualquer chat do Claude Code rodando no terminal ou num editor: o mod avisa "estou vivo" a cada 30 s e "terminei" ao fechar. Um chat que morre sem avisar conta como fechado depois de 90 s. Chats do Codex CLI, do Gemini CLI e do Kimi Code sem janela própria não acionam a abertura automática; você ainda pode abrir o MiniInfos pelo Menu Iniciar ou pela bandeja.
 
-Os chats normais do claude.ai (aba Chat) já entram nos % de 5h e semanal, porque o limite é um só pra conta. Mas o % só se atualiza quando chega uma resposta do Claude Code, e os tokens desses chats não entram: o claude.ai não guarda nem mostra a contagem.
+Os chats normais do claude.ai (aba Chat), os chats de projeto e as sessões do Claude Code na nuvem já entram nos % de 5h e semanal, porque o limite é um só pra conta, e a consulta à conta atualiza o % mesmo sem nenhum chat local. Os tokens desses chats não entram: eles rodam em outra máquina e não deixam transcrição neste computador.
 
 O ✕ (e o Alt+F4) só esconde: ele volta na próxima vez que uma janela acompanhada abrir. "Sair do MiniInfos" encerra de vez, até o próximo login no Windows.
 
@@ -170,6 +186,7 @@ Na raiz de `widget`, ficam `MiniInfos.csproj` e o ponto de entrada `App.xaml`/`A
 | `Providers/Antigravity/` | Descoberta e leitura dos metadados de uso nos bancos locais do Antigravity 2, somente em modo leitura. |
 | `Providers/Gemini/` | Conversas, caminhos e detecção do Gemini CLI. |
 | `Providers/Kimi/` | Sessões do Kimi Code e do agente do app, contexto, caminhos e detecção do Kimi. |
+| `Subscriptions/` | Assinaturas declaradas, catálogo de planos, ciclos de cobrança, o painel com uso e custos de cada plano e sua apresentação formatada. |
 | `Sources/` | Descoberta e catálogo das pastas de registros, com os modelos de entrada e resultado da busca. |
 | `Community/` | Contrato de pacotes, validação, biblioteca, importação, exportação e modelos para autores. |
 | `Community/Catalog/` | Índice, consulta à publicação `catalog`, cache, prévias sob demanda e instalação verificada. |
@@ -218,11 +235,11 @@ Quando um chat do Claude usa um `CLAUDE_CONFIG_DIR` próprio, o mod publica some
 
 Os leitores acompanham todas as fontes descobertas, sem precisar reiniciar ou preencher caminhos nas configurações. No Claude, usam `projects` e `miniinfos/sessions`; no Codex, `sessions` e `archived_sessions`. A busca depende de pastas locais acessíveis e de sinais reconhecíveis, como as variáveis, os avisos do mod e a estrutura de dados dessas ferramentas.
 
-Os limites são da conta, não de um chat. Cada chat guarda a leitura da última resposta que recebeu, então um chat parado fica com uma leitura velha. Dentro de uma mesma janela o uso só cresce, então o app fica com a maior leitura da janela que reinicia por último.
+O mod registra o horário em que cada chat do Claude Code publicou a leitura. O MiniInfos usa esse horário para escolher o registro mais recente de cada janela, inclusive se o percentual cair após um reset manual e o horário de renovação continuar igual.
 
 Os tokens do Claude ficam num livro-caixa próprio em `%LOCALAPPDATA%\MiniInfos\ledger.json`. Assim o total não cai quando o Claude Code apaga históricos antigos. Cada resposta conta uma vez só, pelo id da mensagem, e o total soma entrada, saída, cache lido e cache escrito.
 
-Com o Antigravity aberto, o MiniInfos consulta `RetrieveUserQuotaSummary` no servidor local do próprio agente, em um endereço de loopback pertencente ao processo. A conexão usa apenas o token CSRF efêmero do agente em memória, sem ler arquivos de OAuth nem chamar os servidores do Google diretamente. O resumo é atualizado no máximo uma vez por minuto automaticamente; ↻ força uma leitura. Uma falha mantém a última leitura por até cinco minutos, com sua idade visível, e depois informa que os limites estão indisponíveis, sem exibir um falso 0%. O formato de cada janela vem da resposta, inclusive quando diária; grupos novos são apresentados pelos nomes recebidos.
+Com o Antigravity aberto, o MiniInfos consulta `RetrieveUserQuotaSummary` no servidor local do próprio agente, em um endereço de loopback pertencente ao processo. A conexão usa apenas o token CSRF efêmero do agente em memória, sem ler arquivos de OAuth nem chamar os servidores do Google diretamente. O resumo é atualizado no máximo uma vez por minuto automaticamente; ↻ força uma leitura. Uma falha mantém a última leitura por até cinco minutos, com sua idade visível, e depois volta a exibir as janelas locais de 5h e semanal de tokens, sem exibir um falso 0%. O formato de cada janela vem da resposta, inclusive quando diária; grupos novos são apresentados pelos nomes recebidos.
 
 Os tokens do Antigravity ficam em `antigravity-ledger.json`, separados dos demais. O MiniInfos abre os bancos de conversas em modo somente leitura, considera alterações no WAL e lê apenas `steps.metadata` e a pasta do projeto em `trajectory_metadata_blob`. Não lê os textos em `step_payload`, as cópias de prompts em `gen_metadata`, os índices de busca ou os arquivos de login. O mesmo identificador de resposta conta uma vez, inclusive quando aparece em vários passos. Os totais persistidos sobrevivem à limpeza dos históricos. Bancos bloqueados, corrompidos ou com formato incompatível são ignorados e tentados novamente, preservando o que já foi contado. Essa integração cobre o formato SQLite do Antigravity 2; históricos antigos em `.pb` ainda não são importados.
 
