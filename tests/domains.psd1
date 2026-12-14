@@ -31,6 +31,7 @@
     Rules = @(
         @{ Path = '*.md'; Ignore = $true }
         @{ Path = '.gitignore'; Ignore = $true }
+        @{ Path = 'LICENSE'; Ignore = $true }
         @{ Path = 'front/*'; Domains = @('Front') }
         @{ Path = 'desktop/packaging/*'; Domains = @('DesktopPackaging') }
         @{ Path = 'desktop/MiniInfos.Desktop.csproj'; All = $true; Domains = @('Desktop') }

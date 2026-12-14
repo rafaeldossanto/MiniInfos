@@ -381,6 +381,16 @@ Quando o mod mudar, o runner informa a necessidade de executar seu teste no ambi
 claude plugin test mod
 ```
 
+## Licença
+
+O código do MiniInfos é distribuído sob a [licença MIT](LICENSE). Alguns arquivos do repositório têm licença própria, que continua valendo no lugar da MIT:
+
+- As fontes em `widget/Assets/Fonts` usam a SIL Open Font License, com o texto de cada uma ao lado (`OFL*.txt`).
+- Os ícones Phosphor da landing page são MIT, com o aviso deles em `front/public/LICENSE-ICONS.txt`.
+- Os componentes de terceiros dos pacotes Linux e macOS trazem suas licenças em `desktop/packaging/licenses`.
+- Cada tema ou mascote da comunidade, em `marketplace/packages` e `marketplace/artwork`, usa a licença informada no próprio `manifest.json`.
+- Os símbolos das marcas de IA não fazem parte da licença, como explica a seção abaixo.
+
 ## Marcas e afiliação
 
 O MiniInfos é um projeto independente e de código aberto, sem afiliação, patrocínio ou endosso da Anthropic, da OpenAI, do Google ou da Moonshot AI. Claude é marca da Anthropic; ChatGPT, Codex e OpenAI são marcas da OpenAI; Gemini é marca do Google; Kimi é marca da Moonshot AI. Os nomes aparecem só para indicar com quais apps o MiniInfos funciona. Os símbolos dessas marcas mostrados no app pertencem às respectivas empresas e não fazem parte da licença deste repositório.
