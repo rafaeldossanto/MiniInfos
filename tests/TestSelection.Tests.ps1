@@ -61,7 +61,7 @@ Assert-Selection ($prefs.Domains -contains 'Mascot' -and $prefs.Domains -contain
 $moved = Get-TestSelection -Paths @('widget/Mascot/old.cs', 'widget/Updates/new.cs')
 Assert-Selection (($moved.Domains -join ',') -eq 'Mascot,Updates') 'Mudança entre domínios perdeu um dos lados'
 
-$docs = Get-TestSelection -Paths @('README.md', 'AGENTS.md')
+$docs = Get-TestSelection -Paths @('README.md', 'AGENTS.md', 'LICENSE')
 Assert-Selection ($docs.Domains.Count -eq 0) 'Documentação selecionou testes'
 $mod = Get-TestSelection -Paths @('mod/hooks/register.ts')
 Assert-Selection ($mod.Mod -and $mod.Domains.Count -eq 0) 'Mod selecionou testes do widget'
